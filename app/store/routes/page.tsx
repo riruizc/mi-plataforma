@@ -158,6 +158,7 @@ export default function RoutesPage() {
     let savedOptimized = selected
     let kmTotal = 0
     let usedLocalOptimization = false
+    let orsMotivo = ''
 
     try {
       if (ordersWithLocation.length >= 1 && storeOrigin) {
@@ -201,10 +202,16 @@ export default function RoutesPage() {
                 const icon = L.divIcon({ className: '', html: `<div style="background:#2563eb;color:white;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.4)">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
                 markersRef.current.push(L.marker([order.lat!, order.lng!], { icon }).addTo(map).bindPopup(`<b>#${i + 1} — ${order.order_code}</b><br>${order.customer_name}`))
               })
+
+              if (result.unassignedCount > 0) {
+                alert(`⚠️ ${result.unassignedCount} paradas no se pudieron ubicar en una pista y se pusieron al final de la ruta.`)
+              }
             } else {
               usedLocalOptimization = true
             }
           } else {
+            const body = await res.json().catch(() => ({} as any))
+            orsMotivo = body?.motivo || body?.error || 'HTTP ' + res.status
             usedLocalOptimization = true
           }
         } catch (e) {
@@ -238,7 +245,7 @@ export default function RoutesPage() {
         markersRef.current.push(L.marker([order.lat!, order.lng!], { icon }).addTo(map).bindPopup(`<b>#${i + 1} — ${order.order_code}</b><br>${order.customer_name}`))
       })
 
-      alert('⚠️ El optimizador de rutas (OpenRouteService) no está disponible. Se ordenaron las paradas por distancia directa — la ruta puede no ser la más corta.')
+      alert('⚠️ El optimizador de rutas (OpenRouteService) no está disponible. Se ordenaron las paradas por distancia directa — la ruta puede no ser la más corta.' + (orsMotivo ? '\n\nMotivo: ' + orsMotivo : ''))
     }
 
     try {
